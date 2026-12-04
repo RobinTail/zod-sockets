@@ -56,8 +56,21 @@ export const depictUnion: Depicter = ({ zodSchema, jsonSchema }) => {
 
 /** @since OAS 3.1 nullable replaced with type array having null */
 export const depictNullable: Depicter = ({ jsonSchema }) => {
-  if (!jsonSchema.anyOf) return jsonSchema;
-  const original = jsonSchema.anyOf[0];
+  if (!jsonSchema.anyOf || jsonSchema.anyOf.length !== 2) return jsonSchema;
+  const [original, nullable] = jsonSchema.anyOf;
+  if (
+    nullable?.type !== ("null" satisfies SchemaObjectType) ||
+    !original.type ||
+    "enum" in original ||
+    "const" in original ||
+    "anyOf" in original ||
+    "oneOf" in original ||
+    "allOf" in original ||
+    "not" in original ||
+    "$ref" in original
+  ) {
+    return jsonSchema;
+  }
   return Object.assign(original, { type: makeNullableType(original.type) });
 };
 

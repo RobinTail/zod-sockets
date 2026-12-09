@@ -71,6 +71,96 @@ describe("Documentation", () => {
       expect(spec).toMatchSnapshot();
     });
 
+    test("should preserve nullability for nullable enum, literal, union, and discriminatedUnion", () => {
+      const spec = new Documentation({
+        config: sampleConfig,
+        actions: [
+          factory.build({
+            event: "test",
+            input: z.tuple([
+              z.enum(["a", "b"]).nullable(),
+              z.literal("x").nullable(),
+              z.union([z.string(), z.number()]).nullable(),
+              z
+                .union([
+                  z.object({ a: z.string() }),
+                  z.object({ b: z.number() }),
+                ])
+                .nullable(),
+              z
+                .discriminatedUnion("t", [
+                  z.object({ t: z.literal("a") }),
+                  z.object({ t: z.literal("b") }),
+                ])
+                .nullable(),
+            ]),
+            handler: async () => {},
+          }),
+        ],
+        version: "3.4.5",
+        title: "Testing Nullable Complex Types",
+      }).getSpec();
+      const message = Object.values(spec.channels!.Root.messages!)[0];
+      const payload = (message as { payload: z.core.JSONSchema.BaseSchema })
+        .payload;
+      const [
+        enumSchema,
+        literalSchema,
+        primitiveUnionSchema,
+        objectUnionSchema,
+        discriminatedUnionSchema,
+      ] = payload.prefixItems as z.core.JSONSchema.BaseSchema[];
+
+      expect(enumSchema).toEqual({
+        anyOf: [{ type: "string", enum: ["a", "b"] }, { type: "null" }],
+      });
+      expect(literalSchema).toEqual({
+        anyOf: [{ type: "string", const: "x" }, { type: "null" }],
+      });
+      expect(primitiveUnionSchema).toEqual({
+        type: ["string", "number", "null"],
+      });
+      expect(objectUnionSchema).toEqual({
+        anyOf: [
+          {
+            anyOf: [
+              {
+                type: "object",
+                properties: { a: { type: "string" } },
+                required: ["a"],
+              },
+              {
+                type: "object",
+                properties: { b: { type: "number" } },
+                required: ["b"],
+              },
+            ],
+          },
+          { type: "null" },
+        ],
+      });
+      expect(discriminatedUnionSchema).toEqual({
+        anyOf: [
+          {
+            oneOf: [
+              {
+                type: "object",
+                properties: { t: { type: "string", const: "a" } },
+                required: ["t"],
+              },
+              {
+                type: "object",
+                properties: { t: { type: "string", const: "b" } },
+                required: ["t"],
+              },
+            ],
+            discriminator: { propertyName: "t" },
+          },
+          { type: "null" },
+        ],
+      });
+    });
+
     test("should generate the correct schema for intersection type", () => {
       const spec = new Documentation({
         config: sampleConfig,

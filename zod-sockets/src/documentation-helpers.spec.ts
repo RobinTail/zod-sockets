@@ -80,6 +80,49 @@ describe("Documentation helpers", () => {
         ),
       ).toMatchSnapshot();
     });
+
+    test.each<z.core.JSONSchema.BaseSchema>([
+      {
+        anyOf: [{ type: "string", enum: ["a", "b"] }, { type: "null" }],
+      },
+      {
+        anyOf: [{ type: "string", const: "x" }, { type: "null" }],
+      },
+      {
+        anyOf: [
+          { anyOf: [{ type: "string" }, { type: "number" }] },
+          { type: "null" },
+        ],
+      },
+      {
+        anyOf: [
+          {
+            oneOf: [{ type: "object" }],
+            discriminator: { propertyName: "t" },
+          },
+          { type: "null" },
+        ],
+      },
+      {
+        anyOf: [{ allOf: [{ type: "object" }] }, { type: "null" }],
+      },
+      {
+        anyOf: [{ not: { type: "string" } }, { type: "null" }],
+      },
+      {
+        anyOf: [{ $ref: "#/components/schemas/Schema1" }, { type: "null" }],
+      },
+      {
+        anyOf: [{ type: "string" }, { type: "number" }, { type: "null" }],
+      },
+    ])(
+      "should preserve anyOf when collapsing would drop or invalidate null %#",
+      (jsonSchema) => {
+        expect(
+          depictNullable({ zodSchema: z.never(), jsonSchema }, requestCtx),
+        ).toEqual(jsonSchema);
+      },
+    );
   });
 
   describe("depictBigInt()", () => {

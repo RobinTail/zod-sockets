@@ -199,7 +199,7 @@ catalogs:
   prod:
     ansis:
       specifier: ^4.2.0
-      version: 4.5.0
+      version: 4.5.1
     ramda:
       specifier: ^0.32.0
       version: 0.32.0
@@ -346,7 +346,7 @@ importers:
     dependencies:
       ansis:
         specifier: catalog:prod
-        version: 4.5.0
+        version: 4.5.1
       ramda:
         specifier: catalog:prod
         version: 0.32.0
@@ -870,8 +870,8 @@ packages:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
     engines: {node: '>= 0.6'}
 
-  ansis@4.5.0:
-    resolution: {integrity: sha512-KwIVkfFfJSSzBmZhDGuTmkhWqTdyB5oNVzzznBJbBZ5bZtHiqSrcugRF0RKJKT4Ss3d7ZrcjnlFVDlQNmtWfWw==}
+  ansis@4.5.1:
+    resolution: {integrity: sha512-2YNYi/Tu5BEzJw94iAS0W5WC7crcZBY5uLTc+rh360JQ6kIRQoNdRBqu7DSpu/hv2Y+PKkknZGI4H1SJzWdEig==}
     engines: {node: '>=14'}
 
   assertion-error@2.0.1:
@@ -2004,7 +2004,7 @@ snapshots:
       mime-types: 3.0.2
       negotiator: 1.0.0
 
-  ansis@4.5.0: {}
+  ansis@4.5.1: {}
 
   assertion-error@2.0.1: {}
 
@@ -2150,7 +2150,7 @@ snapshots:
 
   express-zod-api@30.0.0-beta.2(@types/node@26.6.12)(express@5.2.1)(http-errors@2.0.1)(typescript@5.3.3)(zod@4.5.4):
     dependencies:
-      ansis: 4.5.0
+      ansis: 4.5.1
       express: 5.2.1
       http-errors: 2.0.1
       node-mocks-http: 1.18.0(@types/node@26.6.12)

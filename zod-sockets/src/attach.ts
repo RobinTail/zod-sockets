@@ -61,9 +61,11 @@ export const attachSockets = async <NS extends Namespaces>({
       onError,
     } = { ...defaultHooks, ...hooks };
     const emitCfg: EmitterConfig<NSEmissions<Name>> = { emission, timeout };
+    // Namespace provides the emit/timeout/emitWithAck interface consumed by makeEmitter
+    const nsEmitter = ns as unknown as Server;
     const nsCtx: IndependentContext<NSEmissions<Name>, NSMeta<Name>> = {
       logger: rootLogger,
-      withRooms: makeRoomService({ subject: io, metadata, ...emitCfg }),
+      withRooms: makeRoomService({ subject: ns, metadata, ...emitCfg }),
       all: {
         getClients: async () =>
           makeRemoteClients({
@@ -72,7 +74,7 @@ export const attachSockets = async <NS extends Namespaces>({
             ...emitCfg,
           }),
         getRooms: () => Array.from(ns.adapter.rooms.keys()),
-        broadcast: makeEmitter({ subject: io, ...emitCfg }),
+        broadcast: makeEmitter({ subject: nsEmitter, ...emitCfg }),
       },
     };
     contexts[name] = nsCtx;

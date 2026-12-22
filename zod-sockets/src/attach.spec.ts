@@ -27,9 +27,15 @@ describe("Attach", () => {
         ["room3", ["other"]],
       ]),
     };
+    const broadcastMock = {
+      emit: vi.fn(),
+    };
     const nsMock = {
       on: vi.fn(),
       adapter: adapterMock,
+      to: vi.fn(() => broadcastMock),
+      in: vi.fn(() => broadcastMock),
+      emit: vi.fn(),
       fetchSockets: vi.fn(async () => [
         {
           id: "ID",
@@ -48,6 +54,8 @@ describe("Attach", () => {
     const ioMock = {
       attach: vi.fn(() => ioMock),
       of: vi.fn(() => nsMock),
+      to: vi.fn(() => broadcastMock),
+      emit: vi.fn(),
     };
     const targetMock = {
       address: vi.fn(),
@@ -225,6 +233,35 @@ describe("Attach", () => {
           }
         }
       }
+    });
+
+    test("should broadcast within the configured namespace", async () => {
+      const contexts = await attachSockets({
+        io: ioMock as unknown as Server,
+        target: targetMock as unknown as http.Server,
+        actions: [],
+        logger: loggerMock as unknown as AbstractLogger,
+        config: createSimpleConfig({
+          startupLogo: false,
+          timeout: 100,
+          emission: { greeting: { schema: z.tuple([z.string()]) } },
+          metadata: z.object({}),
+        }),
+      });
+      vi.clearAllMocks();
+
+      await expect(
+        contexts["/"].withRooms("room1").broadcast("greeting", "hello"),
+      ).resolves.toBeTruthy();
+      expect(nsMock.to).toHaveBeenCalledWith("room1");
+      expect(ioMock.to).not.toHaveBeenCalled();
+      expect(broadcastMock.emit).toHaveBeenCalledWith("greeting", "hello");
+
+      await expect(
+        contexts["/"].all.broadcast("greeting", "hello"),
+      ).resolves.toBeTruthy();
+      expect(nsMock.emit).toHaveBeenCalledWith("greeting", "hello");
+      expect(ioMock.emit).not.toHaveBeenCalled();
     });
   });
 });
